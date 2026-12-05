@@ -70,6 +70,14 @@ foreach ($mod in $mods) {
         continue
     }
 
+    # Clear old 1.6/1.7 build output so stale DLLs from earlier builds never get packaged
+    foreach ($gv in @("1.6", "1.7")) {
+        $asmDir = Join-Path $modDir "$gv\Assemblies"
+        if (Test-Path $asmDir) {
+            Get-ChildItem -Path $asmDir -File | Where-Object { $_.Name -ne ".gitkeep" } | Remove-Item -Force
+        }
+    }
+
     # Define .csproj content
     $csprojContent = @"
 <Project Sdk="Microsoft.NET.Sdk">

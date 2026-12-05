@@ -4,6 +4,15 @@ $modName = "CallForATrader"
 $csprojPath = Join-Path $PSScriptRoot "$modName.csproj"
 $GamePath = "C:\Program Files (x86)\Steam\steamapps\common\RimWorld"
 
+# Clear old build output first so leftover DLLs (like the retired CallAShip.dll,
+# built against FarUtils) can never end up in a deploy or Workshop upload.
+foreach ($gv in @("1.6", "1.7")) {
+    $asmDir = Join-Path $PSScriptRoot "$gv\Assemblies"
+    if (Test-Path $asmDir) {
+        Get-ChildItem -Path $asmDir -File | Where-Object { $_.Name -ne ".gitkeep" } | Remove-Item -Force
+    }
+}
+
 Write-Host "Compiling $modName using latest C# version..." -ForegroundColor Cyan
 
 foreach ($gv in @("1.6", "1.7")) {
